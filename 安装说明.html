@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code &amp; CC Switch 安装说明</title>
+<style>
+  :root {
+    --brand: #4F46E5;
+    --brand-light: #EEF2FF;
+    --green: #059669; --green-light: #ECFDF5;
+    --red: #DC2626;   --red-light: #FEF2F2;
+    --amber: #D97706; --amber-light: #FFFBEB;
+    --blue: #2563EB;  --blue-light: #EFF6FF;
+    --purple: #7C3AED;--purple-light: #F5F3FF;
+    --gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;
+    --gray-400:#9CA3AF;--gray-500:#6B7280;--gray-600:#4B5563;
+    --gray-700:#374151;--gray-800:#1F2937;--gray-900:#111827;
+    --radius:10px; --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:14px;line-height:1.75;color:var(--gray-800);background:#F8F9FA;}
+
+  /* Cover */
+  .cover{background:linear-gradient(140deg,#1E1B4B 0%,#3730A3 50%,#1D4ED8 100%);
+    color:#fff;padding:72px 48px 56px;position:relative;overflow:hidden;}
+  .cover::after{content:'';position:absolute;right:-80px;top:-80px;width:400px;height:400px;
+    border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none;}
+  .cover-badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+    border-radius:100px;padding:4px 14px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;margin-bottom:22px;}
+  .cover h1{font-size:38px;font-weight:800;line-height:1.15;margin-bottom:14px;letter-spacing:-.025em;}
+  .cover h1 em{color:#FCD34D;font-style:normal;}
+  .cover p{font-size:16px;color:rgba(255,255,255,.78);max-width:540px;margin-bottom:32px;}
+  .cover-pills{display:flex;flex-wrap:wrap;gap:8px;}
+  .cover-pill{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);
+    border-radius:100px;padding:5px 14px;font-size:12px;}
+  .cover-pill strong{color:#FCD34D;}
+
+  /* Layout */
+  .container{max-width:880px;margin:0 auto;padding:44px 28px;}
+
+  /* TOC */
+  .toc{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);
+    padding:24px 28px;margin-bottom:36px;box-shadow:var(--shadow);}
+  .toc-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--gray-400);margin-bottom:14px;}
+  .toc ol{list-style:none;}
+  .toc li{margin-bottom:4px;}
+  .toc a{display:flex;align-items:center;gap:8px;color:var(--gray-700);text-decoration:none;
+    font-size:13px;font-weight:600;padding:3px 0;transition:color .15s;}
+  .toc a:hover{color:var(--brand);}
+  .toc-n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+    background:var(--brand-light);color:var(--brand);border-radius:5px;font-size:10px;font-weight:800;flex-shrink:0;}
+  .toc-sub{padding-left:28px;margin-top:2px;}
+  .toc-sub a{font-weight:500;font-size:12px;color:var(--gray-500);}
+
+  /* Sections */
+  .sec{margin-bottom:44px;}
+  .sec-hd{display:flex;align-items:center;gap:12px;margin-bottom:20px;
+    padding-bottom:12px;border-bottom:2px solid var(--gray-100);}
+  .sec-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;
+    justify-content:center;font-size:20px;flex-shrink:0;}
+  .si-purple{background:var(--purple-light);}
+  .si-blue{background:var(--blue-light);}
+  .si-green{background:var(--green-light);}
+  .si-amber{background:var(--amber-light);}
+  .si-red{background:var(--red-light);}
+  .si-indigo{background:var(--brand-light);}
+  .sec-hd h2{font-size:20px;font-weight:800;color:var(--gray-900);letter-spacing:-.02em;}
+  .sec-num{font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;
+    letter-spacing:.06em;display:block;margin-bottom:1px;}
+
+  /* Cards */
+  .card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);
+    padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow);}
+  .card h3{font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:10px;
+    display:flex;align-items:center;gap:7px;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  @media(max-width:620px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  /* Callouts */
+  .call{display:flex;gap:12px;padding:14px 18px;border-radius:var(--radius);
+    margin-bottom:14px;border-left:4px solid;}
+  .call-ico{font-size:18px;flex-shrink:0;margin-top:2px;}
+  .call-body{flex:1;}
+  .call-body strong{display:block;font-size:13px;margin-bottom:3px;}
+  .call-body p,.call-body ul{font-size:13px;color:var(--gray-600);}
+  .call-body ul{padding-left:16px;}
+  .call-body li{margin-bottom:2px;}
+  .call-info   {background:var(--blue-light);  border-color:var(--blue);}
+  .call-success{background:var(--green-light); border-color:var(--green);}
+  .call-warn   {background:var(--amber-light); border-color:var(--amber);}
+  .call-danger {background:var(--red-light);   border-color:var(--red);}
+  .call-purple {background:var(--purple-light);border-color:var(--purple);}
+
+  /* Steps */
+  .steps{position:relative;padding-left:0;}
+  .step{display:flex;gap:16px;margin-bottom:18px;position:relative;}
+  .step-dot{width:36px;height:36px;border-radius:50%;background:#fff;
+    border:2px solid var(--brand);display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-weight:800;color:var(--brand);flex-shrink:0;
+    box-shadow:0 0 0 4px #fff;z-index:1;position:relative;}
+  .step-done .step-dot{border-color:var(--green);color:var(--green);}
+  .step-line{position:absolute;left:17px;top:36px;bottom:-18px;width:2px;
+    background:linear-gradient(var(--brand),var(--green));border-radius:2px;}
+  .step:last-child .step-line{display:none;}
+  .step-body{padding-top:6px;flex:1;}
+  .step-body h3{font-size:14px;font-weight:700;color:var(--gray-900);margin-bottom:4px;}
+  .step-body p{font-size:13px;color:var(--gray-600);}
+
+  /* Code */
+  .code{background:var(--gray-900);border-radius:8px;margin:10px 0;overflow-x:auto;}
+  .code-bar{display:flex;align-items:center;justify-content:space-between;
+    padding:7px 14px 6px;border-bottom:1px solid rgba(255,255,255,.07);}
+  .code-bar span{font-size:11px;color:var(--gray-500);font-family:monospace;letter-spacing:.04em;}
+  .code-dots{display:flex;gap:4px;}
+  .code-dot{width:8px;height:8px;border-radius:50%;background:var(--gray-600);}
+  .code pre{padding:10px 14px;color:#E2E8F0;font-family:"Cascadia Code","Fira Code","JetBrains Mono",Consolas,monospace;
+    font-size:12px;line-height:1.65;white-space:pre;}
+  .cm{color:#64748B;} .ck{color:#86EFAC;} .cy{color:#FCD34D;} .cb{color:#7DD3FC;}
+
+  /* Table */
+  .tbl-wrap{overflow-x:auto;margin-bottom:14px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{background:var(--gray-50);border:1px solid var(--gray-200);padding:9px 12px;
+    text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.06em;color:var(--gray-500);}
+  td{border:1px solid var(--gray-200);padding:9px 12px;color:var(--gray-700);vertical-align:top;}
+  tr:hover td{background:var(--gray-50);}
+
+  /* Tags */
+  .tag{display:inline-block;padding:2px 9px;border-radius:100px;font-size:11px;font-weight:700;}
+  .tw{background:#DBEAFE;color:#1D4ED8;} .tm{background:#EDE9FE;color:#6D28D9;}
+  .tl{background:#FEF3C7;color:#92400E;} .ta{background:#E5E7EB;color:#374151;}
+  .tok{background:var(--green-light);color:var(--green);}
+  .trq{background:var(--red-light);color:var(--red);}
+
+  /* Checklist */
+  .chk{list-style:none;padding:0;}
+  .chk li{display:flex;align-items:flex-start;gap:8px;padding:7px 0;
+    border-bottom:1px solid var(--gray-100);font-size:13px;color:var(--gray-700);}
+  .chk li:last-child{border:none;}
+  .ck-ico{width:18px;height:18px;border-radius:5px;background:var(--green-light);
+    color:var(--green);display:flex;align-items:center;justify-content:center;
+    font-size:10px;flex-shrink:0;margin-top:2px;}
+
+  /* Decision badge */
+  .dec{display:inline-block;background:var(--green-light);color:var(--green);
+    border-radius:6px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:8px;}
+
+  /* Warning stripe */
+  .stripe{background:repeating-linear-gradient(
+    -45deg,#FFFBEB,#FFFBEB 8px,#FEF3C7 8px,#FEF3C7 16px);
+    border:1px solid #FDE68A;border-radius:var(--radius);padding:14px 18px;margin-bottom:14px;}
+  .stripe strong{color:#92400E;font-size:13px;}
+  .stripe p{font-size:12px;color:#78350F;margin-top:4px;}
+
+  code.ic{background:var(--gray-100);padding:1px 6px;border-radius:4px;
+    font-family:monospace;font-size:12px;color:var(--gray-700);}
+
+  /* Footer */
+  .footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--gray-200);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+  .footer p{font-size:12px;color:var(--gray-400);}
+  .footer a{color:var(--brand);text-decoration:none;}
+
+  /* VPN Warning Block */
+  .vpn-block{
+    background:linear-gradient(135deg,#431407 0%,#7C2D12 100%);
+    border-radius:var(--radius);margin-bottom:32px;padding:22px 26px;
+    box-shadow:0 4px 24px rgba(220,38,38,.25);
+    border:1px solid #B45309;
+  }
+  .vpn-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:4px;}
+  .vpn-icon{font-size:26px;flex-shrink:0;line-height:1;}
+  .vpn-title{font-size:17px;font-weight:800;color:#FEF3C7;letter-spacing:-.01em;}
+  .vpn-sub{font-size:12px;color:#FCD34D;margin-top:3px;}
+  .vpn-table thead th{background:rgba(0,0,0,.3);color:#FDE68A;border-color:rgba(255,255,255,.12);}
+  .vpn-table td{background:rgba(0,0,0,.18);color:#FEF9C3;border-color:rgba(255,255,255,.1);}
+  .vpn-table tr:hover td{background:rgba(255,255,255,.06);}
+  .vpn-table code.ic{background:rgba(0,0,0,.3);color:#FCD34D;}
+  .vpn-check{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);
+    border-radius:8px;padding:10px 14px;margin:12px 0;font-size:13px;color:#FEF3C7;font-weight:600;}
+  .vpn-check-ico{font-size:16px;flex-shrink:0;}
+  .vpn-svc-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+    color:#FCD34D;margin:14px 0 8px;}
+  .vpn-svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  @media(max-width:480px){.vpn-svc-grid{grid-template-columns:1fr;}}
+  .vpn-svc-card{display:block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);
+    border-radius:8px;padding:12px 16px;text-decoration:none;transition:background .15s;}
+  .vpn-svc-card:hover{background:rgba(255,255,255,.18);}
+  .vpn-svc-name{font-size:14px;font-weight:800;color:#FEF3C7;margin-bottom:3px;}
+  .vpn-svc-desc{font-size:12px;color:rgba(255,255,255,.7);}
+  .vpn-svc-url{font-size:11px;color:#FCD34D;margin-top:5px;font-family:monospace;}
+  .vpn-tip{font-size:12px;color:rgba(255,255,255,.75);line-height:1.65;
+    background:rgba(0,0,0,.2);border-radius:8px;padding:10px 14px;}
+  .vpn-tip strong{color:#FEF3C7;}
+
+  @media print{
+    body{background:#fff;}
+    .cover{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .sec{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-badge">安装指南 v2.0 · Installation Guide</div>
+  <h1>Claude Code<br><em>&amp; CC Switch</em><br>一键安装说明</h1>
+  <p>请在安装前完整阅读本文档。了解安装流程、环境处理策略与注意事项，有助于在遇到问题时快速定位原因。</p>
+  <div class="cover-pills">
+    <div class="cover-pill">支持 <strong>Windows / macOS / Linux</strong></div>
+    <div class="cover-pill"><strong>在线</strong> 与 <strong>离线</strong> 双版本</div>
+    <div class="cover-pill">全程 <strong>静默无感</strong> 安装</div>
+    <div class="cover-pill">自动处理 <strong>环境冲突</strong></div>
+    <div class="cover-pill">失败 <strong>自动停止</strong> 并记录日志</div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- TOC -->
+<div class="toc">
+  <div class="toc-label">目录</div>
+  <ol>
+    <li><a href="#vpn" style="color:#DC2626;font-weight:800;">⚠️ &nbsp;安装前必须连接 VPN（重要）</a></li>
+    <li><a href="#intro"><span class="toc-n">1</span>软件简介</a></li>
+    <li><a href="#prereq"><span class="toc-n">2</span>安装前准备</a>
+      <div class="toc-sub">
+        <a href="#prereq-sys">系统要求</a> ·
+        <a href="#prereq-net">网络要求（重要）</a> ·
+        <a href="#prereq-perm">权限要求</a>
+      </div>
+    </li>
+    <li><a href="#choose"><span class="toc-n">3</span>选择安装方式</a></li>
+    <li><a href="#online"><span class="toc-n">4</span>在线安装步骤</a></li>
+    <li><a href="#offline"><span class="toc-n">5</span>离线安装步骤</a></li>
+    <li><a href="#auto"><span class="toc-n">6</span>脚本自动处理的情况</a></li>
+    <li><a href="#fail"><span class="toc-n">7</span>安装失败时怎么做</a></li>
+    <li><a href="#verify"><span class="toc-n">8</span>安装验证</a></li>
+    <li><a href="#faq"><span class="toc-n">9</span>常见问题 FAQ</a></li>
+    <li><a href="#next"><span class="toc-n">10</span>安装完成后的第一步</a></li>
+  </ol>
+</div>
+
+<!-- VPN WARNING -->
+<div class="vpn-block" id="vpn">
+  <div class="vpn-head">
+    <span class="vpn-icon">⚠️</span>
+    <div>
+      <div class="vpn-title">安装前必须连接 VPN / 代理</div>
+      <div class="vpn-sub">安装过程需访问以下境外地址，中国大陆网络环境下无法直接连接</div>
+    </div>
+  </div>
+
+  <div class="tbl-wrap" style="margin:14px 0 0;">
+    <table class="vpn-table">
+      <thead><tr><th>访问地址</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td><code class="ic">claude.ai</code></td><td>Claude Code 官方安装脚本</td></tr>
+        <tr><td><code class="ic">api.github.com</code></td><td>查询 CC Switch 最新版本号</td></tr>
+        <tr><td><code class="ic">github.com</code></td><td>下载 CC Switch 安装包</td></tr>
+        <tr><td><code class="ic">nodejs.org</code></td><td>下载 Node.js 安装包</td></tr>
+        <tr><td><code class="ic">npmjs.com</code></td><td>下载 Claude Code npm 包</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="vpn-check">
+    <span class="vpn-check-ico">✅</span>
+    <span>运行脚本前，请先在浏览器中确认以上地址均可正常打开，再执行安装。</span>
+  </div>
+
+  <div class="vpn-svc-title">推荐代理服务</div>
+  <div class="vpn-svc-grid">
+    <a class="vpn-svc-card" href="https://www.youxin66.net/#/register?code=hn3rQtwu" target="_blank" rel="noopener">
+      <div class="vpn-svc-name">🌐 优信云</div>
+      <div class="vpn-svc-desc">稳定老牌，节点丰富</div>
+      <div class="vpn-svc-url">youxin66.net</div>
+    </a>
+    <a class="vpn-svc-card" href="https://www.easy2023.com/#/register?code=TcWijUgi" target="_blank" rel="noopener">
+      <div class="vpn-svc-name">✈️ Easy</div>
+      <div class="vpn-svc-desc">简单易用，价格实惠</div>
+      <div class="vpn-svc-url">easy2023.com</div>
+    </a>
+  </div>
+
+  <div class="vpn-tip">
+    <span style="color:var(--amber);font-weight:700;">💡 连接建议：</span>
+    开启 VPN 后，建议在系统层面选择<strong>「全局代理」模式</strong>，确保终端（macOS）和 PowerShell（Windows）的网络请求也能走代理，而不仅仅是浏览器。
+  </div>
+</div>
+
+<!-- 1. INTRO -->
+<div class="sec" id="intro">
+  <div class="sec-hd">
+    <div class="sec-icon si-purple">🤖</div>
+    <div><span class="sec-num">第 1 章</span><h2>软件简介</h2></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>🖥️ Claude Code</h3>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:12px;">Anthropic 官方 AI 编程命令行工具（CLI）。在终端中直接与 Claude 协作完成编码任务，支持代码生成、修复、重构和跨文件调试。</p>
+      <ul class="chk">
+        <li><span class="ck-ico">✓</span>npm 全局安装，跨平台通用</li>
+        <li><span class="ck-ico">✓</span>依赖 Node.js 18 或以上版本</li>
+        <li><span class="ck-ico">✓</span>支持 MCP 插件扩展</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔀 CC Switch</h3>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:12px;">跨平台桌面管理工具，统一管理 Claude Code、Codex、Gemini CLI 等多个 AI 编程工具的配置与 API 切换。GitHub 89k★。</p>
+      <ul class="chk">
+        <li><span class="ck-ico">✓</span>桌面 GUI，可视化管理配置</li>
+        <li><span class="ck-ico">✓</span>一键切换 API 提供商</li>
+        <li><span class="ck-ico">✓</span>官网：ccswitch.io</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- 2. PREREQ -->
+<div class="sec" id="prereq">
+  <div class="sec-hd">
+    <div class="sec-icon si-blue">✅</div>
+    <div><span class="sec-num">第 2 章</span><h2>安装前准备</h2></div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:700;margin:0 0 12px;" id="prereq-sys">2.1 系统要求</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>平台</th><th>最低系统版本</th><th>架构</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag tw">Windows</span></td><td>Windows 10 (1903+) 或 Windows 11</td><td>x64</td><td>需要 PowerShell 5.0+（系统自带）</td></tr>
+        <tr><td><span class="tag tm">macOS</span></td><td>macOS 12 Monterey 或以上</td><td>arm64 / x64</td><td>Apple Silicon 和 Intel 均支持</td></tr>
+        <tr><td><span class="tag tl">Linux</span></td><td>Ubuntu 20.04+ / Debian 10+ / RHEL 8+</td><td>x64 / arm64</td><td>需要 apt / dnf / yum / pacman 之一</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="call call-info">
+    <div class="call-ico">💡</div>
+    <div class="call-body">
+      <strong>不需要提前安装任何软件</strong>
+      <p>Node.js、Git、Homebrew（macOS）等所有依赖均由脚本自动安装。您只需确认系统版本和权限满足要求。</p>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:700;margin:16px 0 12px;" id="prereq-net">2.2 网络要求（重要）</h3>
+  <div class="call call-warn">
+    <div class="call-ico">⚠️</div>
+    <div class="call-body">
+      <strong>中国大陆用户请特别阅读</strong>
+      <p>由于 npm、GitHub、nodejs.org 等域名在中国大陆访问不稳定，<strong>强烈建议使用离线安装版本</strong>（见第 5 章）。<br>
+      如选择在线安装，脚本会自动检测网络状况并切换国内镜像，但镜像源本身也可能出现不稳定情况。</p>
+    </div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>安装方式</th><th>网络要求</th><th>中国大陆推荐</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>在线安装</strong></td>
+          <td>需访问 nodejs.org、npmjs.com、github.com<br><small style="color:var(--gray-400);">脚本自动降级：官方源 → npmmirror.com → 报错提示换离线版</small></td>
+          <td>⚠️ 不稳定，备用方案</td>
+        </tr>
+        <tr>
+          <td><strong>离线安装</strong> <span class="tag tok">推荐</span></td>
+          <td>目标机器完全不需要网络<br><small style="color:var(--gray-400);">仅打包机需要网络（一次性操作）</small></td>
+          <td>✅ 推荐方式</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="font-size:14px;font-weight:700;margin:16px 0 12px;" id="prereq-perm">2.3 权限要求</h3>
+  <div class="grid2">
+    <div class="card">
+      <h3><span class="tag tw">Windows</span> 权限</h3>
+      <ul class="chk">
+        <li><span class="ck-ico">✓</span>脚本会自动弹出 UAC 管理员提权，点击"是"即可</li>
+        <li><span class="ck-ico">✓</span>如果企业策略禁止 PowerShell 执行，脚本会提示具体错误并停止，需联系 IT 管理员</li>
+        <li><span class="ck-ico">✓</span>不需要提前手动设置执行策略</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="tag tm">macOS</span> / <span class="tag tl">Linux</span> 权限</h3>
+      <ul class="chk">
+        <li><span class="ck-ico">✓</span>需要当前用户有 <code class="ic">sudo</code> 权限</li>
+        <li><span class="ck-ico">✓</span>安装过程中会提示输入 sudo 密码（一次）</li>
+        <li><span class="ck-ico">✓</span>Node.js 通过 nvm 安装在用户目录，不写系统目录，避免 SIP/权限问题</li>
+      </ul>
+    </div>
+  </div>
+  <div class="call call-danger">
+    <div class="call-ico">🚫</div>
+    <div class="call-body">
+      <strong>请勿使用 sudo 运行整个安装脚本</strong>
+      <p>在 macOS / Linux 上，<strong>不要</strong>执行 <code class="ic">sudo bash install.sh</code>。脚本内部会在需要时自动调用 sudo，整体以普通用户身份运行可以避免权限混乱。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 3. CHOOSE -->
+<div class="sec" id="choose">
+  <div class="sec-hd">
+    <div class="sec-icon si-indigo">🗂️</div>
+    <div><span class="sec-num">第 3 章</span><h2>选择安装方式</h2></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>场景</th><th>推荐方式</th><th>使用脚本</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>网络畅通（境外或有稳定代理）</td>
+          <td><span class="tag tok">在线安装</span></td>
+          <td><code class="ic">install.sh</code> / <code class="ic">install.ps1</code></td>
+        </tr>
+        <tr>
+          <td>中国大陆，网络不稳定</td>
+          <td><span class="tag tok">离线安装</span></td>
+          <td><code class="ic">install_offline.sh</code> / <code class="ic">install_offline.ps1</code></td>
+        </tr>
+        <tr>
+          <td>内网环境，完全无法访问外网</td>
+          <td><span class="tag tok">离线安装</span></td>
+          <td><code class="ic">install_offline.sh</code> / <code class="ic">install_offline.ps1</code></td>
+        </tr>
+        <tr>
+          <td>需要批量分发给多台机器</td>
+          <td><span class="tag tok">离线安装</span></td>
+          <td>用 <code class="ic">download_packages.sh</code> 打包一次，分发后各机器运行离线脚本</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 4. ONLINE -->
+<div class="sec" id="online">
+  <div class="sec-hd">
+    <div class="sec-icon si-blue">🌐</div>
+    <div><span class="sec-num">第 4 章</span><h2>在线安装步骤</h2></div>
+  </div>
+  <div class="call call-success">
+    <div class="call-ico">✅</div>
+    <div class="call-body"><strong>适用前提：</strong><p>可以正常访问 nodejs.org 和 npmjs.com（境外网络或稳定代理）。</p></div>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag tm">macOS</span> &nbsp;<span class="tag tl">Linux</span></h3>
+    <div class="code">
+      <div class="code-bar"><span>Terminal</span><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div></div>
+      <pre><span class="cm"># 1. 进入脚本所在目录</span>
+<span class="cb">cd</span> /path/to/scripts
+
+<span class="cm"># 2. 赋予执行权限并运行（不要加 sudo）</span>
+<span class="cb">bash</span> install.sh</pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag tw">Windows</span></h3>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:10px;">右键点击 <code class="ic">install.ps1</code> → 选择"使用 PowerShell 运行"；或在管理员 PowerShell 中执行：</p>
+    <div class="code">
+      <div class="code-bar"><span>PowerShell（管理员）</span><div class="code-dots"><div class="code-dot"></div></div></div>
+      <pre><span class="cb">powershell</span> -ExecutionPolicy Bypass -File install.ps1</pre>
+    </div>
+  </div>
+
+  <p style="font-weight:700;margin:16px 0 12px;">自动执行流程：</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-dot">1</div><div class="step-line"></div>
+      <div class="step-body"><h3>预检查（磁盘、网络、权限）</h3><p>检测磁盘剩余空间（需 &gt;2GB）、网络连通性，权限不足立即提示并停止，不进入安装流程。</p></div>
+    </div>
+    <div class="step">
+      <div class="step-dot">2</div><div class="step-line"></div>
+      <div class="step-body"><h3>安装包管理器</h3><p>macOS → Homebrew；Windows → 确认 winget 可用；Linux → 检测系统包管理器。</p></div>
+    </div>
+    <div class="step">
+      <div class="step-dot">3</div><div class="step-line"></div>
+      <div class="step-body"><h3>安装 Git</h3><p>已安装则跳过；否则通过包管理器自动安装。</p></div>
+    </div>
+    <div class="step">
+      <div class="step-dot">4</div><div class="step-line"></div>
+      <div class="step-body"><h3>处理 Node.js 环境</h3><p>检测现有 Node 版本和安装来源，自动决策：版本满足则跳过；版本过旧则卸载旧版并安装最新 LTS（详见第 6 章）。</p></div>
+    </div>
+    <div class="step">
+      <div class="step-dot">5</div><div class="step-line"></div>
+      <div class="step-body"><h3>安装 Claude Code</h3><p>npm 安装前自动检测延迟，超时则切换国内镜像源重试。</p></div>
+    </div>
+    <div class="step">
+      <div class="step-dot">6</div><div class="step-line"></div>
+      <div class="step-body"><h3>安装 CC Switch</h3><p>macOS → Homebrew Cask；Windows → winget 或 MSI；Linux → .deb / .rpm / AppImage。</p></div>
+    </div>
+    <div class="step step-done">
+      <div class="step-dot">✓</div>
+      <div class="step-body"><h3>自检报告</h3><p>逐项验证所有组件，输出 ✓/✗ 状态，全部通过则安装完成。</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. OFFLINE -->
+<div class="sec" id="offline">
+  <div class="sec-hd">
+    <div class="sec-icon si-amber">📦</div>
+    <div><span class="sec-num">第 5 章</span><h2>离线安装步骤</h2></div>
+  </div>
+  <div class="call call-purple">
+    <div class="call-ico">⭐</div>
+    <div class="call-body"><strong>中国大陆用户首选方式</strong><p>目标机器无需联网。仅需在一台有网络的机器上运行一次预下载脚本，生成安装包后即可分发到任意数量的机器。</p></div>
+  </div>
+
+  <div class="card" style="border-left:4px solid var(--blue);">
+    <h3 style="color:var(--blue);">第一步：有网络的机器 — 下载安装包</h3>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:10px;">下载全部平台的安装包（约 800MB–1.2GB），存入 <code class="ic">offline_packages/</code> 目录：</p>
+    <div class="code">
+      <div class="code-bar"><span>Terminal（需联网）</span></div>
+      <pre><span class="cb">bash</span> download_packages.sh
+
+<span class="cm"># 完成后目录内容示例：</span>
+<span class="ck">✓</span> node-v22.x.x-darwin-arm64.pkg   <span class="cm"># macOS Apple Silicon</span>
+<span class="ck">✓</span> node-v22.x.x-darwin-x64.pkg     <span class="cm"># macOS Intel</span>
+<span class="ck">✓</span> node-v22.x.x-linux-x64.tar.xz   <span class="cm"># Linux</span>
+<span class="ck">✓</span> node-v22.x.x-x64.msi            <span class="cm"># Windows</span>
+<span class="ck">✓</span> Git-*-64-bit.exe                 <span class="cm"># Windows Git</span>
+<span class="ck">✓</span> anthropic-ai-claude-code-*.tgz  <span class="cm"># Claude Code npm 包</span>
+<span class="ck">✓</span> CC.Switch-*.dmg / .deb / .msi   <span class="cm"># CC Switch 各平台</span></pre>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:6px 0;color:var(--gray-400);font-size:20px;">⬇</div>
+
+  <div class="card" style="border-left:4px solid var(--purple);">
+    <h3 style="color:var(--purple);">第二步：复制到目标机器</h3>
+    <p style="font-size:13px;color:var(--gray-600);">将<strong>整个文件夹</strong>（脚本文件 + <code class="ic">offline_packages/</code>）复制到目标机器，可使用 U 盘、内网共享或任何文件传输方式。文件夹结构必须保持不变。</p>
+  </div>
+
+  <div style="text-align:center;padding:6px 0;color:var(--gray-400);font-size:20px;">⬇</div>
+
+  <div class="card" style="border-left:4px solid var(--green);">
+    <h3 style="color:var(--green);">第三步：目标机器上运行离线安装</h3>
+    <div class="code">
+      <div class="code-bar"><span>macOS / Linux（无需联网）</span></div>
+      <pre><span class="cb">bash</span> install_offline.sh</pre>
+    </div>
+    <div class="code">
+      <div class="code-bar"><span>Windows（无需联网，管理员 PowerShell）</span></div>
+      <pre><span class="cb">powershell</span> -ExecutionPolicy Bypass -File install_offline.ps1</pre>
+    </div>
+  </div>
+</div>
+
+<!-- 6. AUTO-HANDLING -->
+<div class="sec" id="auto">
+  <div class="sec-hd">
+    <div class="sec-icon si-green">⚙️</div>
+    <div><span class="sec-num">第 6 章</span><h2>脚本自动处理的情况</h2></div>
+  </div>
+  <p style="margin-bottom:14px;color:var(--gray-600);">以下情况脚本会静默自动处理，无需用户干预。此章节帮助您了解脚本在您的机器上做了什么。</p>
+
+  <div class="card">
+    <h3>🔄 Node.js 版本冲突处理</h3>
+    <div class="dec">决策逻辑已锁定</div>
+    <div class="tbl-wrap" style="margin-top:8px;">
+      <table>
+        <thead><tr><th>检测结果</th><th>安装来源</th><th>脚本行为</th></tr></thead>
+        <tbody>
+          <tr><td>Node ≥ 18，版本满足</td><td>任意</td><td>✅ 跳过，不做任何操作</td></tr>
+          <tr><td>Node &lt; 18，用户自行安装</td><td>nvm / brew / apt / winget / 手动</td><td>⬇ 识别来源 → 对应方式卸载 → 安装最新 LTS</td></tr>
+          <tr><td>Node &lt; 18，系统级（OS 依赖）</td><td>系统包管理器锁定</td><td>⚠️ 保留旧版不动，用 nvm 安装新版并优先覆盖 PATH</td></tr>
+          <tr><td>未安装</td><td>—</td><td>➕ 通过 nvm 安装最新 LTS</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="call call-info" style="margin-top:12px;margin-bottom:0;">
+      <div class="call-ico">🛡️</div>
+      <div class="call-body">
+        <strong>卸载安全保障</strong>
+        <p>卸载旧版前，脚本会：① 记录旧版本号；② 备份全局 npm 包清单（<code class="ic">npm-global-backup.json</code>）。若新版安装失败，自动恢复旧版本，不让 Node 环境处于损坏状态。新版安装成功后，自动重装原有全局包。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🌐 网络自动降级（在线安装）</h3>
+    <div class="tbl-wrap" style="margin-top:4px;">
+      <table>
+        <thead><tr><th>检测到的情况</th><th>自动行为</th></tr></thead>
+        <tbody>
+          <tr><td>官方 npm 源响应超过 3 秒</td><td>自动切换到 npmmirror.com 重试</td></tr>
+          <tr><td>npmmirror 也失败</td><td>停止并提示：建议改用离线安装版本</td></tr>
+          <tr><td>GitHub 接口限速（403/429）</td><td>使用脚本内置的 CC Switch 备用版本号</td></tr>
+          <tr><td>下载文件损坏（大小异常）</td><td>删除文件，最多重试 3 次</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>⏸️ 安装中断后续装</h3>
+    <p style="font-size:13px;color:var(--gray-600);">每完成一个安装步骤，脚本写入 <code class="ic">.install_progress</code> 状态文件。若安装中途被中断（关闭终端、断电等），<strong>再次运行同一脚本</strong>会自动读取状态文件，跳过已完成步骤，从断点处继续，无需从头重来。</p>
+  </div>
+
+  <div class="card">
+    <h3>🔀 多版本工具冲突（PATH 优先级）</h3>
+    <p style="font-size:13px;color:var(--gray-600);">若系统中同时存在 volta、fnm、asdf 等 Node 版本管理工具，脚本安装完成后会验证 <code class="ic">which node</code> 是否指向正确路径。若存在冲突，自检报告中会标注冲突来源，提示用户手动调整 PATH 顺序。</p>
+  </div>
+
+  <div class="card">
+    <h3>💻 特殊运行环境处理</h3>
+    <ul class="chk">
+      <li><span class="ck-ico">✓</span><strong>无图形界面（Docker/服务器）：</strong>检测到无桌面环境时，跳过 CC Switch GUI 安装，仅安装命令行组件，并在报告中说明</li>
+      <li><span class="ck-ico">✓</span><strong>macOS Intel + Rosetta2：</strong>同时检测 CPU 架构和 Rosetta 状态，确保下载正确架构的安装包</li>
+      <li><span class="ck-ico">✓</span><strong>中文路径/用户名：</strong>Windows 上 npm 全局目录强制设为 ASCII 路径（<code class="ic">C:\npm-global</code>），避免中文路径导致安装失败</li>
+    </ul>
+  </div>
+</div>
+
+<!-- 7. FAIL -->
+<div class="sec" id="fail">
+  <div class="sec-hd">
+    <div class="sec-icon si-red">🚨</div>
+    <div><span class="sec-num">第 7 章</span><h2>安装失败时怎么做</h2></div>
+  </div>
+
+  <div class="call call-danger">
+    <div class="call-ico">⛔</div>
+    <div class="call-body">
+      <strong>任何步骤失败，脚本立即停止</strong>
+      <p>脚本采用"失败即停"策略：一旦某步骤出错，<strong>不会继续执行后续步骤</strong>，避免在不完整的环境上叠加更多操作，导致状态更难恢复。</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 失败时的输出格式</h3>
+    <p style="font-size:13px;color:var(--gray-600);margin-bottom:10px;">终端会显示完整错误信息，格式固定如下：</p>
+    <div class="code">
+      <div class="code-bar"><span>失败输出示例</span></div>
+      <pre><span style="color:#F87171;">❌ 步骤失败：安装 Claude Code</span>
+<span style="color:#FCA5A5;">原因：npm install 超时，网络连接失败</span>
+
+<span class="cy">━━━ 日志末尾（最近 30 行）━━━</span>
+<span class="cm">... 完整错误日志内容 ...</span>
+
+<span class="cy">━━━ 完整日志位置 ━━━</span>
+<span class="ck">/path/to/scripts/install.log</span>
+
+<span style="color:#FCA5A5;">建议：网络不稳定，请改用离线安装版本</span>
+<span style="color:#FCA5A5;">      bash install_offline.sh</span></pre>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🔁 失败后如何重试</h3>
+    <ul class="chk">
+      <li><span class="ck-ico">✓</span>排查错误原因后，<strong>直接重新运行同一脚本</strong>即可，已完成的步骤会自动跳过</li>
+      <li><span class="ck-ico">✓</span>如果需要从头重装，删除 <code class="ic">.install_progress</code> 文件后重新运行</li>
+      <li><span class="ck-ico">✓</span>如果是网络问题，推荐改用离线安装版本（见第 5 章）</li>
+    </ul>
+  </div>
+
+  <div class="call call-info">
+    <div class="call-ico">📤</div>
+    <div class="call-body">
+      <strong>需要寻求支持？</strong>
+      <p>请将脚本同目录下的 <code class="ic">install.log</code> 文件发送给技术支持人员，日志包含完整的安装过程记录，有助于快速定位问题。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 8. VERIFY -->
+<div class="sec" id="verify">
+  <div class="sec-hd">
+    <div class="sec-icon si-green">🔍</div>
+    <div><span class="sec-num">第 8 章</span><h2>安装验证</h2></div>
+  </div>
+  <p style="margin-bottom:12px;color:var(--gray-600);">脚本末尾会自动输出验证报告。您也可以打开新终端手动验证：</p>
+  <div class="code">
+    <div class="code-bar"><span>手动验证命令</span></div>
+    <pre><span class="cm"># Node.js（应 ≥ 18）</span>
+<span class="cb">node -v</span>          <span class="ck"># v22.x.x</span>
+
+<span class="cm"># Claude Code</span>
+<span class="cb">claude --version</span> <span class="ck"># @anthropic-ai/claude-code x.x.x</span>
+
+<span class="cm"># Git</span>
+<span class="cb">git --version</span>    <span class="ck"># git version 2.x.x</span></pre>
+  </div>
+  <div class="stripe">
+    <strong>⚠️ Windows 用户：PATH 未生效</strong>
+    <p>如果安装完成后终端显示 "claude: command not found"，请<strong>重启电脑</strong>或打开新的终端窗口。Windows 的 PATH 变更在当前终端会话中不会立即生效。桌面上会有提醒文件。</p>
+  </div>
+</div>
+
+<!-- 9. FAQ -->
+<div class="sec" id="faq">
+  <div class="sec-hd">
+    <div class="sec-icon si-indigo">❓</div>
+    <div><span class="sec-num">第 9 章</span><h2>常见问题 FAQ</h2></div>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th style="width:32%;">问题现象</th><th style="width:28%;">可能原因</th><th>解决方案</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code class="ic">command not found: claude</code></td>
+          <td>PATH 未在当前会话生效</td>
+          <td>重新打开终端；或运行 <code class="ic">source ~/.zprofile</code>（macOS）/ <code class="ic">source ~/.bashrc</code>（Linux）</td>
+        </tr>
+        <tr>
+          <td>Windows 脚本执行被阻止</td>
+          <td>PowerShell 执行策略</td>
+          <td>右键脚本 → 属性 → 解除锁定；或使用命令：<code class="ic">powershell -ExecutionPolicy Bypass -File install.ps1</code></td>
+        </tr>
+        <tr>
+          <td>macOS：CC Switch 打开提示损坏</td>
+          <td>Gatekeeper 安全拦截</td>
+          <td>终端运行：<code class="ic">xattr -rd com.apple.quarantine /Applications/CC\ Switch.app</code></td>
+        </tr>
+        <tr>
+          <td>npm install 一直超时</td>
+          <td>网络无法访问 npmjs.com</td>
+          <td>改用离线安装版本（见第 5 章），或手动设置代理</td>
+        </tr>
+        <tr>
+          <td>Linux：AppImage 无法运行</td>
+          <td>缺少 libfuse2 依赖</td>
+          <td><code class="ic">sudo apt install libfuse2</code>（Ubuntu 22.04+）</td>
+        </tr>
+        <tr>
+          <td>安装完 <code class="ic">node -v</code> 仍显示旧版本</td>
+          <td>shell 加载了旧版 PATH</td>
+          <td>重新打开终端窗口；或运行 <code class="ic">nvm use --lts</code></td>
+        </tr>
+        <tr>
+          <td>脚本报错"磁盘空间不足"</td>
+          <td>可用空间 &lt; 2GB</td>
+          <td>清理磁盘后重新运行，安装约需 1–2GB 空间</td>
+        </tr>
+        <tr>
+          <td>企业电脑，策略禁止安装软件</td>
+          <td>GPO/MDM 管控</td>
+          <td>脚本会输出所需权限清单，请联系 IT 管理员申请权限</td>
+        </tr>
+        <tr>
+          <td>Windows 安装后提示需要重启</td>
+          <td>PATH 变更需要重启生效</td>
+          <td>桌面有提醒文件，重启后即可正常使用</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 10. NEXT -->
+<div class="sec" id="next">
+  <div class="sec-hd">
+    <div class="sec-icon si-green">🎯</div>
+    <div><span class="sec-num">第 10 章</span><h2>安装完成后的第一步</h2></div>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-dot">1</div><div class="step-line"></div>
+      <div class="step-body">
+        <h3>打开 CC Switch，配置 API 提供商</h3>
+        <p>从"应用程序"启动 CC Switch，添加您的 Anthropic API Key 或配置第三方 API 端点。API Key 可从 <a href="https://console.anthropic.com" target="_blank" style="color:var(--brand);">console.anthropic.com</a> 获取。</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-dot">2</div><div class="step-line"></div>
+      <div class="step-body">
+        <h3>打开新终端，运行 <code class="ic">claude</code></h3>
+        <p>输入 <code class="ic">claude</code> 启动交互界面，按提示完成首次授权登录。</p>
+      </div>
+    </div>
+    <div class="step step-done">
+      <div class="step-dot">3</div>
+      <div class="step-body">
+        <h3>在项目目录中开始使用</h3>
+        <p>进入任意代码目录，运行 <code class="ic">claude</code>，开始与 AI 协作编程。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>Claude Code &amp; CC Switch 安装说明 v2.0 &nbsp;·&nbsp;
+    <a href="https://docs.claude.com" target="_blank">docs.claude.com</a> &nbsp;·&nbsp;
+    <a href="https://github.com/farion1231/cc-switch" target="_blank">CC Switch GitHub</a>
+  </p>
+  <p>浏览器打开 · Ctrl+P / ⌘P 可打印或保存为 PDF</p>
+</div>
+
+</div>
+</body>
+</html>
